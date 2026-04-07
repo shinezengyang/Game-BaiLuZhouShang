@@ -1,0 +1,84 @@
+{
+  // One OpenClaw gateway, many isolated agents.
+  agents: {
+    list: [
+      {
+        id: "sales",
+        default: true,
+        name: "Sales Agent",
+        workspace: "~/.openclaw/workspace-sales",
+        agentDir: "~/.openclaw/agents/sales/agent",
+        identity: { name: "Sales Bot" },
+      },
+      {
+        id: "support",
+        name: "Support Agent",
+        workspace: "~/.openclaw/workspace-support",
+        agentDir: "~/.openclaw/agents/support/agent",
+        identity: { name: "Support Bot" },
+      },
+      {
+        id: "ops",
+        name: "Ops Agent",
+        workspace: "~/.openclaw/workspace-ops",
+        agentDir: "~/.openclaw/agents/ops/agent",
+        identity: { name: "Ops Bot" },
+      },
+    ],
+  },
+
+  // First match wins. Keep account-level bindings above generic fallbacks.
+  bindings: [
+    {
+      agentId: "sales",
+      match: { channel: "feishu", accountId: "sales_bot" },
+    },
+    {
+      agentId: "support",
+      match: { channel: "feishu", accountId: "support_bot" },
+    },
+    {
+      agentId: "ops",
+      match: { channel: "feishu", accountId: "ops_bot" },
+    },
+
+    // Optional: override a specific Feishu group to a different agent.
+    // {
+    //   agentId: "ops",
+    //   match: {
+    //     channel: "feishu",
+    //     accountId: "sales_bot",
+    //     peer: { kind: "group", id: "oc_xxx" },
+    //   },
+    // },
+  ],
+
+  channels: {
+    feishu: {
+      enabled: true,
+      connectionMode: "websocket",
+      defaultAccount: "sales_bot",
+      dmPolicy: "pairing",
+      groupPolicy: "open",
+      streaming: true,
+      blockStreaming: true,
+      accounts: {
+        sales_bot: {
+          appId: "cli_replace_sales",
+          appSecret: "replace_sales_secret",
+          botName: "Sales Feishu Bot",
+        },
+        support_bot: {
+          appId: "cli_replace_support",
+          appSecret: "replace_support_secret",
+          botName: "Support Feishu Bot",
+        },
+        ops_bot: {
+          appId: "cli_replace_ops",
+          appSecret: "replace_ops_secret",
+          botName: "Ops Feishu Bot",
+        },
+      },
+    },
+  },
+}
